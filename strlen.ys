@@ -1,0 +1,27 @@
+main:
+irmovq $1, %rcx
+irmovq $0, %rax
+irmovq $0x400, %rdi
+irmovq $8, %rsi
+
+loop:
+# Read value at the pointer
+mrmovq 0(%rdi), %rdx
+
+# Check if value is zero
+andq %rdx, %rdx
+
+# If zero jump to done
+je done
+
+# If not zero add %rcx to %rax
+addq %rcx, %rax
+
+# Increment pointer by 8 bytes
+addq %rsi, %rdi
+
+# Jump back to loop
+jmp loop
+
+done:
+halt

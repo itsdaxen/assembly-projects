@@ -1,0 +1,34 @@
+main:
+# Check if the stack is empty
+rrmovq %rsp, %rcx
+subq %rbp, %rcx
+je done
+
+# Make first number both min and max
+popq %rdx
+rrmovq %rdx, %rsi
+rrmovq %rdx, %rdi
+
+loop:
+rrmovq %rsp, %rcx
+subq %rbp, %rcx
+je done
+
+popq %rdx
+
+# Replace min if the new number is smaller
+rrmovq %rdx, %rcx
+subq %rsi, %rcx
+jge check_max
+rrmovq %rdx, %rsi
+
+check_max:
+# Replace max if new number is larger
+rrmovq %rdx, %rcx
+subq %rdi, %rcx
+jle loop
+rrmovq %rdx, %rdi
+jmp loop
+
+done:
+halt

@@ -1,0 +1,15 @@
+main:
+irmovq $-1, %rcx
+irmovq $0, %rax
+
+loop:
+andq %rsi, %rsi
+je done
+
+addq %rdi, %rax
+addq %rcx, %rsi
+jmp loop
+
+done:
+halt
+ 

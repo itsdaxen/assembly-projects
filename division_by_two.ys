@@ -1,0 +1,28 @@
+main:
+# Start the result at 0
+irmovq $0, %rax
+# Start reading at bit 1 because bit 0 drops out
+irmovq $2, %rsi
+# Start writing at bit 0, one bit to the right
+irmovq $1, %rcx
+
+loop:
+# Copy the input so we can test it again next time
+rrmovq %r8, %rdx
+# AND the copy with the read mask to check this bit
+andq %rsi, %rdx
+# If zero, skip adding this bit to the result
+je next_bit
+# If not zero, add the output mask to the result
+addq %rcx, %rax
+
+next_bit:
+# Double the output mask to move to the next position
+addq %rcx, %rcx
+# Double the read mask to check the next input bit
+addq %rsi, %rsi
+# If the read mask is not zero, jump back to loop
+jne loop
+
+done:
+halt

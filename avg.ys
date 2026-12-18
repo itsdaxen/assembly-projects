@@ -1,0 +1,30 @@
+main:
+irmovq $0, %rax
+irmovq $0, %rdi
+irmovq $0, %rsi
+irmovq $1, %rcx
+
+loop:
+# If counting stack done go to divide to get avg
+rrmovq %rsp, %rdx
+subq %rbp, %rdx
+je divide
+
+# Pop a number, add it to the sum and add 1 to count
+popq %rdx
+addq %rdx, %rdi
+addq %rcx, %rsi
+jmp loop
+
+divide:
+# if count is zero don't divide
+andq %rsi, %rsi
+je done
+
+subq %rsi, %rdi
+jl done
+addq %rcx, %rax
+jmp divide
+
+done:
+halt

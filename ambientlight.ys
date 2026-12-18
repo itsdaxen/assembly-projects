@@ -1,0 +1,26 @@
+main:
+# Copy so we can reprocess for r14
+rrmovq %r13, %rdx
+
+# Make a mask of 12 lower bits for R, store in r13
+irmovq $0x0FFF, %rcx
+andq %rcx, %r13
+
+# Make a mask of upper 4 bits for E, eventually store in r14
+irmovq $0xF000, %rcx
+andq %rcx, %rdx
+
+# Prepare for division
+irmovq $4096, %rsi
+irmovq $1, %rcx
+irmovq $0, %r14
+
+# Divide by 4096 (2^12) for right shift
+divide:
+subq %rsi, %rdx
+jl done
+addq %rcx, %r14
+jmp divide
+
+done:
+halt

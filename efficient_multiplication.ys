@@ -1,0 +1,36 @@
+main:
+# Start total at 0
+irmovq $0, %rax
+# Start mask at the first bit on the right
+irmovq $1, %rsi
+
+loop:
+# Copy multiplier for the test
+rrmovq %r12, %rdx
+# Subtract mask from the copy
+subq %rsi, %rdx
+# If negative, mask is too big, jump to done
+jl done
+
+# Make a fresh copy of the multiplier
+rrmovq %r12, %rdx
+# AND the copy with the mask to check this bit
+andq %rsi, %rdx
+# If zero, skip the addition
+je next_bit
+# If not zero, add current chunk to the total
+addq %r11, %rax
+
+next_bit:
+# Double the chunk for the next bit
+addq %r11, %r11
+# Double the mask to move to the next bit
+addq %rsi, %rsi
+# Check the mask sign and clear the overflow flag
+andq %rsi, %rsi
+# If the mask is still positive, jump back to loop
+jg loop
+
+done:
+# The answer is in %rax
+halt

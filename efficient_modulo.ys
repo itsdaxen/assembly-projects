@@ -1,0 +1,37 @@
+main:
+# rax is the remainder, rcx subtraction size, and rdx subtraction result
+rrmovq %r8, %rax
+rrmovq %r9, %rcx
+
+loop:
+# Copy remainder for test
+rrmovq %rax, %rdx
+# See if remainder minus current subtraction size is not negative
+subq %rcx, %rdx
+# If negative check subtraction using least subtraction size
+jl check_least
+
+subtract:
+# Since test was successful copy subtraction result into the final remainder
+rrmovq %rdx, %rax
+# Double the subtraction size
+addq %rcx, %rcx
+# Refresh the sign flag and clear the overflow flag
+andq %rcx, %rcx
+# Try the doubled chunk if it's nonnegative
+jge loop
+
+check_least:
+# Make a fresh copy of remainder for test
+rrmovq %rax, %rdx
+# Make sure substraction size is the original
+rrmovq %r9, %rcx
+# subtract original from remainder copy
+subq %rcx, %rdx
+# If this also is negative we are done
+jl done
+# Otherwise we can use this setup to subtract from final remainder
+jmp subtract
+
+done:
+halt

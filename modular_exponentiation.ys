@@ -1,0 +1,136 @@
+main:
+# Set rsp to the start of the stack so call can save where to return
+irmovq $0x800, %rsp
+
+# Start running answer in r13 at 1 so we can multiply the first group
+irmovq $1, %r13
+# Start mask in r14 at 1 to check the first bit from the right
+irmovq $1, %r14
+# Check if the exponent in r9 is zero
+andq %r9, %r9
+# If exponent is zero the answer is already 1
+je done
+
+# Copy the base from r8 to rax for modulo
+rrmovq %r8, %rax
+# Find remainder of the base using modulus in r10
+call modulo
+# Keep the remainder in r8 as the current base
+rrmovq %rax, %r8
+
+power_loop:
+# Copy exponent bits left for test
+rrmovq %r9, %rdx
+# AND the exponent copy with the mask to check this bit
+andq %r14, %rdx
+# If zero go to make next group
+je square_base
+
+# Copy running answer to r11 for the first number to multiply
+rrmovq %r13, %r11
+# Copy current base to r12 for the second number to multiply
+rrmovq %r8, %r12
+# Multiply running answer and current base and get product in rax
+call multiply
+# Find remainder of product using modulus in r10
+call modulo
+# Copy the remainder to r13 as the new running answer
+rrmovq %rax, %r13
+
+# Clear this exponent bit using the mask since we used the group
+xorq %r14, %r9
+# If no exponent bits left then the answer is ready
+je done
+
+square_base:
+# Copy current base to r11 for the first number to multiply
+rrmovq %r8, %r11
+# Copy the same base to r12 so we can square it
+rrmovq %r8, %r12
+# Multiply base by itself and get product in rax
+call multiply
+# Find remainder of the squared base
+call modulo
+# Copy remainder to r8 for the next group
+rrmovq %rax, %r8
+
+# Double mask to move to next bit
+addq %r14, %r14
+# Go back to check next exponent bit
+jmp power_loop
+
+done:
+# Copy the final answer to rax
+rrmovq %r13, %rax
+halt
+
+multiply:
+# Start total at 0
+irmovq $0, %rax
+# Start multiplication mask at the first bit on the right
+irmovq $1, %rsi
+
+multiply_loop:
+# Copy multiplier for the test
+rrmovq %r12, %rdx
+# Subtract mask from the copy
+subq %rsi, %rdx
+# If negative the mask is bigger than the multiplier so we are done
+jl multiply_done
+
+# Copy multiplier for the test
+rrmovq %r12, %rdx
+# AND the copy with the mask to check this bit
+andq %rsi, %rdx
+# If zero skip the addition
+je next_bit
+# If not zero add current chunk to the total
+addq %r11, %rax
+
+next_bit:
+# Double the chunk for the next bit
+addq %r11, %r11
+# Double the mask to move to the next bit
+addq %rsi, %rsi
+# Check mask sign and clear overflow flag
+andq %rsi, %rsi
+# If mask is still positive go back to check next bit
+jg multiply_loop
+
+multiply_done:
+# Return with the product in rax
+ret
+
+modulo:
+# Use the original modulus in r10 for the subtraction size in rcx
+rrmovq %r10, %rcx
+
+mod_loop:
+# Copy remainder for test
+rrmovq %rax, %rdx
+# Subtract current subtraction size from remainder copy
+subq %rcx, %rdx
+# If negative check subtraction using the original modulus
+jl check_least
+
+subtract:
+# Since test was successful copy subtraction result into the remainder
+rrmovq %rdx, %rax
+# Double the subtraction size
+addq %rcx, %rcx
+# Refresh the sign flag and clear the overflow flag
+andq %rcx, %rcx
+# Try the doubled chunk if it is nonnegative
+jge mod_loop
+
+check_least:
+# Make a fresh copy of remainder for test
+rrmovq %rax, %rdx
+# Make sure subtraction size is the original modulus
+rrmovq %r10, %rcx
+# Subtract original modulus from remainder copy
+subq %rcx, %rdx
+# If not negative go keep the subtraction result
+jge subtract
+# If negative the remainder in rax is ready so return
+ret
