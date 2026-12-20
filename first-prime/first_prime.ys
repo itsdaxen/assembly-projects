@@ -2,13 +2,59 @@
 # Start at the address the checker gives us in %r8
 # Leave the first prime in %rax, or 0 if we reach the end
 
-# Go through the list
-# Read the number at the address
-# If zero, put 0 in the result and stop
-# Keep the address and the number so we can use them again after the check
-# Check if the number is prime
-# If prime, put the number in the result and stop
-# If composite or 1, add 8 to the address and go back to read the next number
+main:
+# Copy the starting address from %r8 to %r12 so %r12 can hold our place
+rrmovq %r8, %r12
+
+# Set up %rsp before calling the check so the call can save where to return
+irmovq $0x800, %rsp
+
+traverse:
+# Read the number at the address in %r12 into %r13
+mrmovq 0(%r12), %r13
+
+# If %r13 is zero, put 0 in %rax and stop
+andq %r13, %r13
+je no_prime
+
+# Otherwise copy the number to %rdi to pass it to the check
+rrmovq %r13, %rdi
+call check_prime
+
+# After the call, test %rax for the answer from the check
+andq %rax, %rax
+jne found
+
+# If %rax is 0, use %r10 for the 8 bytes to add to %r12 and go back to read
+irmovq $8, %r10
+addq %r10, %r12
+jmp traverse
+
+found:
+# Copy the number we found to the result
+rrmovq %r13, %rax
+halt
+
+no_prime:
+irmovq $0, %rax
+halt
+
+# Only accept 2 for now for test
+# Leave %r12 and %r13 and restore %rsp on return via ret
+check_prime:
+# Start the result at 0 so we can return it if the number fails
+irmovq $0, %rax
+
+# Subtract 2 from the copy in %rdi to check if the number is 2
+irmovq $2, %r10
+subq %r10, %rdi
+jne check_done
+
+# If the subtraction gave zero, set the result to 1
+irmovq $1, %rax
+
+check_done:
+ret
 
 # Check if one number is prime
 # If 1, skip the number

@@ -2,9 +2,9 @@
 
 ## 1. Traverse the list
 
-- [ ] Start at the address we get from the checker. Read the number there. If it is zero, return zero and stop.
-- [ ] Check if the number is prime. If yes, return it and stop. If it fails, add eight bytes to the address and go back to read the next number.
-- [ ] For now, only accept `2` so we can test the loop. Check that `[8, 2, 0]` returns `2` and `[8, 0]` returns `0`.
+- [x] Start at the address we get from the checker. Read the number there. If it is zero, return zero and stop.
+- [x] Check if the number is prime. If yes, return it and stop. If it fails, add eight bytes to the address and go back to read the next number.
+- [x] For now, only accept `2` so we can test the loop. Check that `[8, 2, 0]` returns `2` and `[8, 0]` returns `0`.
 
 I already read from an address, check for zero, and add eight to the address in my string-length exercise. Here we also need to keep the address and the number while we check if it is prime. [strlen.ys](../strlen.ys)
 
