@@ -1,0 +1,40 @@
+# Find the first prime in the list
+# Start at the address the checker gives us in %r8
+# Leave the first prime in %rax, or 0 if we reach the end
+
+# Go through the list
+# Read the number at the address
+# If zero, put 0 in the result and stop
+# Keep the address and the number so we can use them again after the check
+# Check if the number is prime
+# If prime, put the number in the result and stop
+# If composite or 1, add 8 to the address and go back to read the next number
+
+# Check if one number is prime
+# If 1, skip the number
+# If 2, accept the number
+# Check the lowest bit to see if the number is even
+# If even, skip the number
+# Start at the first witness for an odd number
+# Go through 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 in order
+# If the witness is equal to or bigger than the number, accept the number
+# If smaller, run one round with this witness
+# If the round fails, skip the number
+# If the round passes, go to the next witness
+# If all the witnesses we can use pass, accept the number
+
+# Run one Miller-Rabin round
+# Keep the number and witness so we can use them again
+# Start the exponent at the number minus 1 for each round
+# Use modpow with the witness as the base and the number as the modulus
+# If the first remainder is not 1, fail the round
+# If the exponent is odd, pass the round
+# If even, halve the exponent and get the remainder again
+# If the remainder is the number minus 1, pass the round
+# If it is 1, go back to check if the exponent is odd
+# If it is anything else, fail the round
+
+# Helpers for the round
+# Divide by 2 and round down to get half
+# Use the base, exponent, and modulus to get the remainder of the power
+# Keep the numbers small enough during multiplication even with ten-digit inputs
