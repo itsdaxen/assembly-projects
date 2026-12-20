@@ -12,7 +12,7 @@ I already read from an address, check for zero, and add eight to the address in 
 
 ### 2.1 Handle the simple cases
 
-- [ ] If the number is `1`, skip it. If it is `2`, accept it. Check the lowest bit for the rest. If even, skip it. If odd, start checking the witnesses.
+- [x] If the number is `1`, skip it. If it is `2`, accept it. Check the lowest bit for the rest. If even, skip it. If odd, go to the place where the witness checks will start in 2.2.
 
 I already use a mask to pick out bits in the ambient-light exercise. [ambientlight.ys](../ambientlight.ys)
 
